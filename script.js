@@ -120,23 +120,33 @@
       return;
     }
     captureBtn.disabled = true;
+    setStatus('Đang xử lý ảnh…');
     try {
-      // Draw the live camera frame at its native video resolution.
+      // Capture at the native resolution supplied by the camera stream.
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       drawWatermark(canvas.width, canvas.height, new Date());
       photoBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.96));
       if (!photoBlob) throw new Error('Không tạo được ảnh');
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
-      photoUrl = URL.createObjectURL(photoBlob);
-      previewImage.src = photoUrl;
-      cameraScreen.classList.add('hidden');
-      previewScreen.classList.remove('hidden');
+
+      // Stop the camera while the iOS share sheet is open.
       stopCamera();
+      setStatus('Chọn “Lưu hình ảnh” trong bảng chia sẻ…');
+      await sharePhoto();
+
+      // Once the share sheet closes (or the fallback download starts), return
+      // directly to the live camera so the user can take the next photo.
+      previewScreen.classList.add('hidden');
+      cameraScreen.classList.remove('hidden');
+      setStatus('Đang mở lại camera…');
+      await startCamera();
     } catch (err) {
       console.error(err);
       alert('Có lỗi khi xử lý ảnh. Vui lòng chụp lại.');
+      cameraScreen.classList.remove('hidden');
+      previewScreen.classList.add('hidden');
+      await startCamera();
     } finally {
       captureBtn.disabled = false;
     }
@@ -161,10 +171,11 @@
       if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
         await navigator.share({ files: [file], title: 'Ảnh vừa chụp' });
       } else {
+        // Browser fallback: trigger the download automatically.
         downloadPhoto();
-        alert('Trình duyệt chưa hỗ trợ chia sẻ file trực tiếp. Ảnh đã được tải xuống; anh có thể đính kèm để chia sẻ.');
       }
     } catch (err) {
+      // Closing/cancelling the iOS share sheet is not an application error.
       if (err.name !== 'AbortError') {
         console.error(err);
         downloadPhoto();

@@ -16,7 +16,7 @@ Web app chụp ảnh trên trình duyệt, đóng dấu thời gian/GPS trên �
 - Mở URL HTTPS bằng Safari.
 - Cho phép quyền Camera.
 - Cho phép Location nếu muốn đóng dấu tọa độ GPS.
-- Nhấn nút chụp, sau đó Lưu ảnh hoặc Chia sẻ ảnh.
+- Nhấn nút chụp: ứng dụng tự mở bảng chia sẻ iOS để anh chọn “Lưu hình ảnh”. Khi đóng bảng chia sẻ, camera tự mở lại để chụp tấm tiếp theo. Nếu trình duyệt không hỗ trợ chia sẻ file, ứng dụng tự tải ảnh xuống.
 - Có thể chọn **Add to Home Screen** trong menu chia sẻ Safari để tạo biểu tượng ngoài màn hình chính.
 
 ## Giới hạn trình duyệt
