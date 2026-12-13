@@ -21,6 +21,11 @@
   let torchOn = false;
   let activeTrack = null;
 
+  const focusIndicator = document.createElement('div');
+  focusIndicator.id = 'focusIndicator';
+  focusIndicator.className = 'focus-indicator';
+  cameraScreen.appendChild(focusIndicator);
+
   function setStatus(message) { statusEl.textContent = message; }
 
   async function startCamera() {
@@ -94,24 +99,62 @@
     const scale = Math.max(1, width / 1200);
     const margin = Math.round(24 * scale);
     const f = formatDate(capturedAt);
-    const font = Math.round(27 * scale);
+    const timeFont = Math.round(81 * scale); // 3x the previous 27px base size
+    const infoFont = Math.round(15 * scale);
+
     ctx.save();
     ctx.textBaseline = 'alphabetic';
-    ctx.shadowColor = 'rgba(0,0,0,.85)';
-    ctx.shadowBlur = 5 * scale;
+    ctx.shadowColor = 'rgba(0,0,0,.9)';
+    ctx.shadowBlur = 6 * scale;
     ctx.shadowOffsetY = 2 * scale;
     ctx.fillStyle = '#fff';
-    ctx.font = `600 ${font}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
-    ctx.fillText(f.time, margin, height - margin - font * 1.55);
-    ctx.font = `400 ${Math.round(font*.55)}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
-    ctx.fillText(`${f.date}  |  ${f.day}`, margin, height - margin - font*.65);
+
+    // Large time, with date and GPS stacked beneath it.
+    const gpsY = height - margin;
+    const dateY = gpsY - infoFont * 1.45;
+    const timeY = dateY - infoFont * 1.45;
+
+    ctx.textAlign = 'left';
+    ctx.font = `700 ${timeFont}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
+    ctx.fillText(f.time, margin, timeY);
+
+    ctx.font = `500 ${infoFont}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
+    ctx.fillText(`${f.date}  |  ${f.day}`, margin, dateY);
     if (locationText) {
-      ctx.fillText(`GPS: ${locationText}`, margin, height - margin);
+      ctx.fillText(`GPS: ${locationText}`, margin, gpsY);
     }
+
     ctx.textAlign = 'right';
-    ctx.font = `700 ${Math.round(font*.48)}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
-    ctx.fillText('CAMERA', width - margin, height - margin);
+    ctx.font = `700 ${Math.round(infoFont*.9)}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
+    ctx.fillText('CAMERA', width - margin, gpsY);
     ctx.restore();
+  }
+
+  // Best-effort tap-to-focus. The browser/OS decides whether manual focus
+  // controls are exposed; iOS Safari may keep autofocus under system control.
+  async function focusAt(clientX, clientY) {
+    const marker = document.getElementById('focusIndicator');
+    const rect = cameraScreen.getBoundingClientRect();
+    if (marker) {
+      marker.style.left = `${clientX - rect.left}px`;
+      marker.style.top = `${clientY - rect.top}px`;
+      marker.classList.remove('show');
+      void marker.offsetWidth;
+      marker.classList.add('show');
+    }
+
+    if (!activeTrack?.applyConstraints) return;
+    try {
+      const caps = activeTrack.getCapabilities?.() || {};
+      if (Array.isArray(caps.focusMode) && caps.focusMode.includes('single-shot')) {
+        await activeTrack.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+      } else if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+        await activeTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+      }
+    } catch (err) {
+      // Unsupported focus controls are normal on some iOS Safari versions.
+      console.debug('Manual focus is not exposed by this browser.', err);
+    }
   }
 
   async function capturePhoto() {
@@ -182,6 +225,14 @@
       }
     }
   }
+
+  // Tap the live preview to request focus at that point where supported.
+  cameraScreen.addEventListener('pointerdown', event => {
+    if (event.target.closest('button')) return;
+    if (previewScreen.classList.contains('hidden') && stream) {
+      focusAt(event.clientX, event.clientY);
+    }
+  });
 
   captureBtn.addEventListener('click', capturePhoto);
   switchBtn.addEventListener('click', async () => {

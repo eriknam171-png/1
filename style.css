@@ -32,3 +32,33 @@ button { font: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color:
 .action.secondary { color: white; background: #24282d; border: 1px solid #3b4148; }
 .share-note { text-align: center; font-size: 10px; color: #828990; margin: 0 18px 14px; }
 @media (orientation: landscape) { .camera-controls { bottom: 28px; } .bottom-hint { display: none; } }
+
+
+/* Tap-to-focus target marker */
+.focus-indicator {
+  position: absolute;
+  z-index: 4;
+  width: 74px;
+  height: 74px;
+  border: 2px solid #f5df70;
+  border-radius: 10px;
+  transform: translate(-50%, -50%) scale(1.18);
+  opacity: 0;
+  pointer-events: none;
+}
+.focus-indicator::before,
+.focus-indicator::after {
+  content: "";
+  position: absolute;
+  background: #f5df70;
+  opacity: .9;
+}
+.focus-indicator::before { width: 18px; height: 2px; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.focus-indicator::after { width: 2px; height: 18px; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.focus-indicator.show { animation: focus-pulse .85s ease-out forwards; }
+@keyframes focus-pulse {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.35); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+}

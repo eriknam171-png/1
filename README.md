@@ -26,3 +26,8 @@ Web app chụp ảnh trên trình duyệt, đóng dấu thời gian/GPS trên �
 - Lưu vào Photos phụ thuộc bảng chia sẻ/tải xuống của iOS.
 - GPS được giữ dưới dạng tọa độ; ứng dụng không gọi dịch vụ bên ngoài để đổi tọa độ thành tên địa chỉ.
 - Camera cần HTTPS và người dùng phải cấp quyền. Không có ảnh nào được tải lên máy chủ.
+
+
+## Bản cập nhật
+- Đồng hồ trên ảnh đã tăng kích thước lên 3 lần.
+- Có thể chạm vào vùng xem camera để hiện khung lấy nét và gửi yêu cầu lấy nét nếu trình duyệt hỗ trợ. iOS Safari có thể tự quản lý lấy nét và không cung cấp API lấy nét tại tọa độ chạm; khi đó khung chỉ là dấu vị trí chạm, camera vẫn dùng cơ chế autofocus của iPhone.
