@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Camera">
+  <title>Camera Timestamp</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app">
+    <section id="cameraScreen" class="screen camera-screen">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="live-shade"></div>
+      <header class="topbar">
+        <div class="brand"><span class="brand-dot"></span> CAMERA</div>
+        <div id="status" class="status">Đang khởi động camera…</div>
+      </header>
+      <div class="camera-controls">
+        <button id="switchBtn" class="round-control" aria-label="Đổi camera" title="Đổi camera">↻</button>
+        <button id="captureBtn" class="shutter" aria-label="Chụp ảnh"><span></span></button>
+        <button id="flashBtn" class="round-control" aria-label="Đèn flash" title="Đèn flash">ϟ</button>
+      </div>
+      <div class="bottom-hint">Chạm nút tròn để chụp ảnh</div>
+    </section>
+
+    <section id="previewScreen" class="screen preview-screen hidden">
+      <div class="preview-topbar">
+        <button id="retakeBtn" class="text-button">‹ Chụp lại</button>
+        <span>XEM TRƯỚC</span>
+        <span class="topbar-spacer"></span>
+      </div>
+      <div class="photo-wrap"><img id="previewImage" alt="Ảnh vừa chụp"></div>
+      <div class="preview-actions">
+        <button id="saveBtn" class="action secondary">↓ <span>Lưu ảnh</span></button>
+        <button id="shareBtn" class="action primary">↗ <span>Chia sẻ ảnh</span></button>
+      </div>
+      <p id="shareNote" class="share-note">Ảnh đã được đóng dấu thời gian và địa điểm (nếu được cấp quyền).</p>
+    </section>
+  </main>
+  <canvas id="canvas" hidden></canvas>
+  <script src="./script.js"></script>
+</body>
+</html>

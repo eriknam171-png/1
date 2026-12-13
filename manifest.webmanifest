@@ -1,0 +1,9 @@
+{
+  "name": "Camera Timestamp",
+  "short_name": "Camera",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b0d",
+  "theme_color": "#090b0d",
+  "orientation": "portrait"
+}
